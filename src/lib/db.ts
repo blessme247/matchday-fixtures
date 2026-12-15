@@ -11,16 +11,33 @@ function getClient(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set (see .env.example)");
 
+  // A failed connect is cleared so the next request retries instead of
+  // reusing the rejected promise until the server restarts.
   globalThis._mongoClient ??= new MongoClient(uri, {
     maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5_000,
-  }).connect();
+    // Atlas's first connection (SRV lookup + TLS) can take 4-5 seconds.
+    serverSelectionTimeoutMS: 10_000,
+  })
+    .connect()
+    .then((client) => {
+      console.log("mongodb client connected!! 🎉");
+      return client;
+    })
+    .catch((e) => {
+      globalThis._mongoClient = undefined;
+      throw e;
+    });
   return globalThis._mongoClient;
 }
 
 export async function getDb(): Promise<Db> {
-  const client = await getClient();
-  return client.db(process.env.MONGODB_DB ?? "matchday");
+  try {
+    const client = await getClient();
+    return client.db(process.env.MONGODB_DB ?? "matchday");
+  } catch (error) {
+    console.error("Error connecting to MongoDB:", error);
+    throw error;
+  }
 }
 
 export async function fixturesCollection(): Promise<Collection<FixtureDoc>> {
