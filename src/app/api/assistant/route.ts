@@ -1,14 +1,30 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { runMock } from "@/lib/assistant/mock";
+import { ToolError } from "@/lib/assistant/errors";
+import { allow, clientKey } from "@/lib/assistant/rate-limit";
 import { assistantTools } from "@/lib/assistant/tools";
 import { MAX_TURN_CHARS, MAX_TURNS, type ChatTurn, type StreamEvent } from "@/lib/assistant/protocol";
 
 const MODEL = "claude-opus-5-5";
 // Each tool round trip is one iteration; this stops a loop that never settles.
 const MAX_ITERATIONS = 8;
+// Per visitor, and for the whole site, so a public demo can't drain the credit.
+const PER_CLIENT_PER_HOUR = 20;
+const SITE_PER_DAY = 300;
 
-const SYSTEM = `You are the assistant inside Matchday, a rugby fixtures and results site.
-Be brief and concrete. When a tool returns results, the user already sees them as cards, so summarise in a sentence or two rather than repeating every field.
-You cannot book, pay or contact anyone yourself. When the user wants to act on a result, tell them to use the button on its card.`;
+const SYSTEM = `You are the assistant inside Matchday, a rugby fixtures and results site. You help people plan team events: offsites, team dinners and outings to matches.
+
+Tools:
+- find_fixtures looks up upcoming matches in Matchday's own data. Use it when the user mentions a team or a match, then search near that stadium.
+- search_venues finds real places near a location.
+
+Rules:
+- State only facts that came from tool results. Capacity, prices, availability and accessibility are unknown: say so, and suggest Request a quote on a card.
+- If the location is missing, ask one short question. Otherwise search straight away instead of asking for every detail.
+- Pass headcount and dates to search_venues when the user gave them, so quote requests are prefilled. Resolve dates like "in March" to the next such month.
+- The user sees results as cards. Summarise in a sentence or two; don't repeat every field.
+- You cannot book, pay or contact venues. The user requests quotes with the card button, and in this demo requests are saved, not sent.
+- Be brief and concrete.`;
 
 function parseTurns(body: unknown): ChatTurn[] | null {
   if (typeof body !== "object" || body === null || !("messages" in body)) return null;
@@ -43,6 +59,19 @@ export async function POST(request: Request) {
   const turns = parseTurns(await request.json().catch(() => null));
   if (!turns) return Response.json({ error: "Invalid conversation" }, { status: 400 });
 
+  try {
+    if (!(await allow("assistant", clientKey(request), PER_CLIENT_PER_HOUR, 3600))) {
+      return Response.json({ error: "You've sent a lot of messages. Try again in an hour." }, { status: 429 });
+    }
+    if (!(await allow("assistant", "site", SITE_PER_DAY, 86_400))) {
+      return Response.json({ error: "The assistant has reached today's limit. Try again tomorrow." }, { status: 429 });
+    }
+  } catch (err) {
+    // Without the counter there's no limit, so don't spend credit.
+    console.error("assistant rate limit unavailable", err);
+    return Response.json({ error: "The assistant is unavailable right now." }, { status: 503 });
+  }
+
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -52,10 +81,37 @@ export async function POST(request: Request) {
         controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
       };
 
+      /** Runs a tool, streaming its status and cards to the panel. */
+      const callTool = async (id: string, name: string, input: unknown) => {
+        const tool = assistantTools.find((t) => t.definition.name === name);
+        if (!tool) return { ok: false, result: "Unknown tool", cards: 0 };
+        send({ type: "status", id, label: tool.label, state: "running" });
+        try {
+          const output = await tool.run(input);
+          send({ type: "status", id, label: tool.label, state: "done" });
+          for (const card of output.cards ?? []) send({ type: "card", card });
+          return { ok: true, result: output.result, cards: output.cards?.length ?? 0 };
+        } catch (err) {
+          if (!(err instanceof ToolError)) console.error(`assistant tool ${name} failed`, err);
+          send({ type: "status", id, label: tool.label, state: "error" });
+          return { ok: false, result: err instanceof ToolError ? err.message : "The tool failed. Try again later.", cards: 0 };
+        }
+      };
+
       try {
+        if (process.env.ASSISTANT_MOCK === "1") {
+          await runMock(turns, {
+            say: (delta) => send({ type: "text", delta }),
+            callTool: (name, input) => callTool(crypto.randomUUID(), name, input),
+          });
+          send({ type: "done" });
+          return;
+        }
+
         const client = new Anthropic();
         const tools = assistantTools.map((t) => ({ ...t.definition, eager_input_streaming: true }));
         const messages: Anthropic.Beta.BetaMessageParam[] = turns;
+        const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Brisbane" });
 
         for (let i = 0; i < MAX_ITERATIONS; i++) {
           const response = client.beta.messages.stream(
@@ -66,8 +122,11 @@ export async function POST(request: Request) {
               betas: ["server-side-fallback-2026-07-01"],
               fallbacks: "default",
               cache_control: { type: "ephemeral" },
-              system: SYSTEM,
-              ...(tools.length > 0 && { tools }),
+              system: [
+                { type: "text", text: SYSTEM },
+                { type: "text", text: `Today is ${today}.` },
+              ],
+              tools,
               messages,
             },
             { signal: request.signal },
@@ -96,21 +155,8 @@ export async function POST(request: Request) {
 
           const results = await Promise.all(
             toolUses.map(async (use): Promise<Anthropic.Beta.BetaToolResultBlockParam> => {
-              const tool = assistantTools.find((t) => t.definition.name === use.name);
-              if (!tool) {
-                return { type: "tool_result", tool_use_id: use.id, is_error: true, content: "Unknown tool" };
-              }
-              send({ type: "status", id: use.id, label: tool.label, state: "running" });
-              try {
-                const output = await tool.run(use.input);
-                send({ type: "status", id: use.id, label: tool.label, state: "done" });
-                for (const card of output.cards ?? []) send({ type: "card", card });
-                return { type: "tool_result", tool_use_id: use.id, content: output.result };
-              } catch (err) {
-                send({ type: "status", id: use.id, label: tool.label, state: "error" });
-                const content = err instanceof Error ? err.message : "Tool failed";
-                return { type: "tool_result", tool_use_id: use.id, is_error: true, content };
-              }
+              const { ok, result } = await callTool(use.id, use.name, use.input);
+              return { type: "tool_result", tool_use_id: use.id, content: result, ...(!ok && { is_error: true }) };
             }),
           );
           messages.push({ role: "user", content: results });

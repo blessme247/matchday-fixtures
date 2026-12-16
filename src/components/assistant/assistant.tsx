@@ -123,6 +123,11 @@ export function Assistant() {
           body: JSON.stringify({ messages: toTurns(history) }),
           signal: controller.signal,
         });
+        if (res.status === 429 || res.status === 503) {
+          const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+          record((parts) => [...parts, { type: "error", message: error ?? "The assistant is unavailable right now." }]);
+          return;
+        }
         if (!res.ok || !res.body) throw new Error(`Request failed (${res.status})`);
 
         const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();

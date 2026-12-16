@@ -39,3 +39,35 @@ export type UiMessage = {
 
 export const MAX_TURNS = 40;
 export const MAX_TURN_CHARS = 8_000;
+
+/** `data` of a card with kind "venue". */
+export type VenueCardData = {
+  place: {
+    id: string;
+    name: string;
+    category: string | null;
+    address: string | null;
+    distanceM: number | null;
+    tel: string | null;
+    website: string | null;
+    mapUrl: string | null;
+  };
+  /** What the user asked for, to prefill a quote request. */
+  request: {
+    headcount: number | null;
+    dateFrom: string | null;
+    dateTo: string | null;
+  };
+};
+
+/** Body of POST /api/enquiries. */
+export type EnquiryRequest = {
+  idempotencyKey: string;
+  venue: { id: string; name: string };
+  headcount: number;
+  dateFrom: string;
+  dateTo: string;
+  notes: string;
+};
+
+export type EnquiryResponse = { id: string; duplicate: boolean } | { error: string };
