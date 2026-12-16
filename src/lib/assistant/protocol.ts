@@ -1,0 +1,41 @@
+/**
+ * The wire format between POST /api/assistant and the chat panel. Shared by
+ * server and client, so it must not import anything server-only.
+ *
+ * The response body is NDJSON: one StreamEvent per line.
+ */
+
+/**
+ * Structured output rendered as a card, not prose. `kind` picks the renderer
+ * in components/assistant/cards.tsx; `data` is that renderer's props.
+ */
+export type AssistantCard = {
+  id: string;
+  kind: string;
+  data: unknown;
+};
+
+export type StreamEvent =
+  | { type: "text"; delta: string }
+  | { type: "status"; id: string; label: string; state: "running" | "done" | "error" }
+  | { type: "card"; card: AssistantCard }
+  | { type: "error"; message: string }
+  | { type: "done" };
+
+/** What the client sends: the conversation so far, as plain text turns. */
+export type ChatTurn = { role: "user" | "assistant"; content: string };
+
+export type MessagePart =
+  | { type: "text"; text: string }
+  | { type: "status"; id: string; label: string; state: "running" | "done" | "error" }
+  | { type: "card"; card: AssistantCard }
+  | { type: "error"; message: string };
+
+export type UiMessage = {
+  id: string;
+  role: "user" | "assistant";
+  parts: MessagePart[];
+};
+
+export const MAX_TURNS = 40;
+export const MAX_TURN_CHARS = 8_000;

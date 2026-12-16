@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Manrope } from "next/font/google";
+import { Assistant } from "@/components/assistant/assistant";
 import "./globals.css";
 
 // next/font self-hosts the files and generates size-matched fallbacks, so the
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </header>
           <main className="pb-24">{children}</main>
         </div>
+        <Assistant />
       </body>
     </html>
   );
