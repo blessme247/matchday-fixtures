@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Ladder, type FormResult } from "@/components/ladder";
 import { MatchCentre, type DisplayFixture } from "@/components/match-centre";
 import { HostVenues, TeamRecord } from "@/components/season-summary";
@@ -44,7 +45,71 @@ function formatSynced(iso: string) {
   }).format(new Date(iso));
 }
 
-export default async function FixturesPage({ params }: PageProps<"/fixtures/[competition]">) {
+type CompetitionParams = PageProps<"/fixtures/[competition]">["params"];
+
+export default function FixturesPage({ params }: PageProps<"/fixtures/[competition]">) {
+  return (
+    <>
+      <Suspense fallback={<FixturesSkeleton />}>
+        <CompetitionFixtures params={params} />
+      </Suspense>
+
+      <footer className="mt-8 border-t border-rule pt-5 text-xs leading-relaxed text-ink-3">
+        <p>
+          Fixtures and scores: ESPN&rsquo;s public scoreboard feed (unofficial, not affiliated). Kick-offs in
+          venue time; some feed venues are corrected in code.
+          <Suspense fallback={null}>
+            <LastSynced params={params} />
+          </Suspense>
+        </p>
+        <p className="mt-1">A prototype. Not affiliated with Rugby Australia, Super Rugby or World Rugby.</p>
+      </footer>
+    </>
+  );
+}
+
+function CompetitionNav({ current }: { current?: string }) {
+  return (
+    <nav aria-label="Competitions">
+      <ul className="flex flex-wrap gap-2">
+        {competitions.map((c) => {
+          const selected = c.id === current;
+          return (
+            <li key={c.id}>
+              <Link
+                href={`/fixtures/${c.id}`}
+                aria-current={selected ? "page" : undefined}
+                className={`pill ${selected ? "pill--selected" : ""}`}
+              >
+                {c.name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function FixturesSkeleton() {
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-8">
+        <div aria-hidden="true" className="h-[clamp(2rem,4vw,3rem)] w-64 rounded bg-rule-soft" />
+        <CompetitionNav />
+      </div>
+      <div aria-hidden="true" className="mt-10 h-[60vh] rounded bg-rule-soft md:mt-14" />
+    </>
+  );
+}
+
+async function LastSynced({ params }: { params: CompetitionParams }) {
+  const competition = getCompetition((await params).competition);
+  const meta = competition ? await getCompetitionMeta(competition.id) : null;
+  return meta && <> Last synced {formatSynced(meta.syncedAt)}.</>;
+}
+
+async function CompetitionFixtures({ params }: { params: CompetitionParams }) {
   const competition = getCompetition((await params).competition);
   if (!competition) notFound();
 
@@ -70,24 +135,7 @@ export default async function FixturesPage({ params }: PageProps<"/fixtures/[com
         <h1 className="font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-none tracking-[-0.02em]">
           {competition.name}
         </h1>
-        <nav aria-label="Competitions">
-          <ul className="flex flex-wrap gap-2">
-            {competitions.map((c) => {
-              const current = c.id === competition.id;
-              return (
-                <li key={c.id}>
-                  <Link
-                    href={`/fixtures/${c.id}`}
-                    aria-current={current ? "page" : undefined}
-                    className={`pill ${current ? "pill--selected" : ""}`}
-                  >
-                    {c.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <CompetitionNav current={competition.id} />
       </div>
 
       <MatchCentre
@@ -104,15 +152,6 @@ export default async function FixturesPage({ params }: PageProps<"/fixtures/[com
           )
         }
       />
-
-      <footer className="mt-8 border-t border-rule pt-5 text-xs leading-relaxed text-ink-3">
-        <p>
-          Fixtures and scores: ESPN&rsquo;s public scoreboard feed (unofficial, not affiliated). Kick-offs in
-          venue time; some feed venues are corrected in code.
-          {meta && <> Last synced {formatSynced(meta.syncedAt)}.</>}
-        </p>
-        <p className="mt-1">A prototype. Not affiliated with Rugby Australia, Super Rugby or World Rugby.</p>
-      </footer>
     </>
   );
 }
