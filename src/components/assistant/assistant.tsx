@@ -61,7 +61,10 @@ function plainText(message: UiMessage | undefined) {
     .trim();
 }
 
-export function Assistant() {
+const CODE_URL = "https://github.com/blessme247/matchday-fixtures/tree/master/src/lib/assistant";
+
+/** `demo`: the server answers with scripted replies (ASSISTANT_MOCK=1), not Claude. */
+export function Assistant({ demo = false }: { demo?: boolean }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [input, setInput] = useState("");
@@ -199,8 +202,21 @@ export function Assistant() {
         >
           <header className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
             <div>
-              <h2 className="font-display text-xl font-semibold leading-none">Assistant</h2>
-              <p className="mt-1 text-xs text-ink-3">Answers can be wrong. Nothing is booked without your approval.</p>
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-xl font-semibold leading-none">Assistant</h2>
+                {demo && <span className="pill pill--static text-xs">Demo mode</span>}
+              </div>
+              {demo ? (
+                <p className="mt-1 text-xs text-ink-3">
+                  Replies are scripted, not from Claude, to keep this public demo free. Venue search is real.{" "}
+                  <a href={CODE_URL} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    See the Claude version&apos;s code
+                  </a>
+                  .
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-ink-3">Answers can be wrong. Nothing is booked without your approval.</p>
+              )}
             </div>
             <button
               type="button"

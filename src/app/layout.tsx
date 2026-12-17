@@ -45,7 +45,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </header>
           <main className="pb-24">{children}</main>
         </div>
-        <Assistant />
+        {/* ASSISTANT_MOCK=1 answers with scripted replies, so the panel says so. */}
+        <Assistant demo={process.env.ASSISTANT_MOCK === "1"} />
       </body>
     </html>
   );
