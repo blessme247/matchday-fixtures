@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { type SyntheticEvent, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import {
   MAX_TURN_CHARS,
   MAX_TURNS,
@@ -95,13 +95,13 @@ export function Assistant({ demo = false }: { demo?: boolean }) {
   }, [messages]);
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, base: UiMessage[] = messages) => {
       const content = text.trim();
       if (!content || streaming) return;
 
       const user: UiMessage = { id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text: content }] };
       const assistantId = crypto.randomUUID();
-      const history = [...messages, user];
+      const history = [...base, user];
       const update = (fn: (parts: MessagePart[]) => MessagePart[]) =>
         setMessages((all) => all.map((m) => (m.id === assistantId ? { ...m, parts: fn(m.parts) } : m)));
 
@@ -161,7 +161,19 @@ export function Assistant({ demo = false }: { demo?: boolean }) {
     [messages, streaming],
   );
 
-  const onSubmit = (e: FormEvent) => {
+  const last = messages.at(-1);
+  const lastFailed =
+    !streaming &&
+    last?.role === "assistant" &&
+    last.parts.some((p) => p.type === "error" || (p.type === "status" && p.state === "error"));
+
+  /** Sends the last user message again, replacing the failed reply. */
+  const retry = () => {
+    const prompt = messages.at(-2);
+    if (prompt?.role === "user") send(plainText(prompt) ?? "", messages.slice(0, -2));
+  };
+
+  const onSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     send(input);
   };
@@ -280,6 +292,11 @@ export function Assistant({ demo = false }: { demo?: boolean }) {
                             );
                         }
                       })
+                    )}
+                    {lastFailed && m.id === last.id && (
+                      <button type="button" onClick={retry} className="pill self-start">
+                        Try again
+                      </button>
                     )}
                   </li>
                 ))}

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { runMock } from "@/lib/assistant/mock";
-import { ToolError } from "@/lib/assistant/errors";
+import { ToolError, type ToolErrorDetails } from "@/lib/assistant/errors";
 import { allow, clientKey } from "@/lib/assistant/rate-limit";
 import { assistantTools } from "@/lib/assistant/tools";
 import { MAX_TURN_CHARS, MAX_TURNS, type ChatTurn, type StreamEvent } from "@/lib/assistant/protocol";
@@ -48,6 +48,29 @@ function parseTurns(body: unknown): ChatTurn[] | null {
   return turns.at(0)?.role === "user" && turns.at(-1)?.role === "user" ? turns : null;
 }
 
+/** Longest wait worth spending inside the request before retrying a tool. */
+const MAX_INLINE_RETRY_MS = 2_000;
+
+function inlineRetryDelay(err: unknown): number | null {
+  if (!(err instanceof ToolError) || !err.details.retryable) return null;
+  const wait = err.details.retryAfterMs;
+  return wait !== undefined && wait <= MAX_INLINE_RETRY_MS ? wait : null;
+}
+
+/** The model can fix these by changing its input. Every other code is about the service, so a repeat call would fail too. */
+function isInputError(details: ToolErrorDetails): boolean {
+  return details.code === "invalid_parameter" || details.code === "invalid_request";
+}
+
+/** Tells the model whether calling the tool again could help, so it doesn't burn quota retrying. */
+function noteForModel(details: ToolErrorDetails): string | null {
+  if (isInputError(details)) return null;
+  if (!details.retryable) return "Retrying won't help. Don't call this tool again for this request.";
+  const minutes = Math.round((details.retryAfterMs ?? 0) / 60_000);
+  const when = minutes > 0 ? `in about ${minutes} minute${minutes === 1 ? "" : "s"}` : "shortly";
+  return `This is temporary. Don't call this tool again in this reply; tell the user to try again ${when}.`;
+}
+
 function errorMessage(err: unknown): string {
   if (err instanceof Anthropic.CredentialsError || err instanceof Anthropic.AuthenticationError) return "The assistant isn't configured on this server.";
   if (err instanceof Anthropic.RateLimitError) return "The assistant is busy. Try again in a moment.";
@@ -81,20 +104,39 @@ export async function POST(request: Request) {
         controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
       };
 
-      /** Runs a tool, streaming its status and cards to the panel. */
+      // Tools whose service failed during this request. The model is told not to call them again; this makes sure.
+      const failedTools = new Map<string, ToolError>();
+
+      /** Runs a tool, streaming its status and cards to the panel. Retries once after a short wait. */
       const callTool = async (id: string, name: string, input: unknown) => {
         const tool = assistantTools.find((t) => t.definition.name === name);
-        if (!tool) return { ok: false, result: "Unknown tool", cards: 0 };
+        if (!tool) return { ok: false, result: "Unknown tool", note: null, cards: 0 };
+        const failed = failedTools.get(name);
+        if (failed) {
+          const note = "This tool already failed in this reply, so it wasn't called again. Tell the user instead.";
+          return { ok: false, result: failed.message, note, cards: 0 };
+        }
         send({ type: "status", id, label: tool.label, state: "running" });
-        try {
-          const output = await tool.run(input);
-          send({ type: "status", id, label: tool.label, state: "done" });
-          for (const card of output.cards ?? []) send({ type: "card", card });
-          return { ok: true, result: output.result, cards: output.cards?.length ?? 0 };
-        } catch (err) {
-          if (!(err instanceof ToolError)) console.error(`assistant tool ${name} failed`, err);
-          send({ type: "status", id, label: tool.label, state: "error" });
-          return { ok: false, result: err instanceof ToolError ? err.message : "The tool failed. Try again later.", cards: 0 };
+        for (let attempt = 1; ; attempt++) {
+          try {
+            const output = await tool.run(input);
+            send({ type: "status", id, label: tool.label, state: "done" });
+            for (const card of output.cards ?? []) send({ type: "card", card });
+            return { ok: true, result: output.result, note: null, cards: output.cards?.length ?? 0 };
+          } catch (err) {
+            const delay = attempt === 1 ? inlineRetryDelay(err) : null;
+            if (delay !== null && !request.signal.aborted) {
+              await new Promise((resolve) => setTimeout(resolve, delay));
+              if (!request.signal.aborted) continue;
+            }
+            if (!(err instanceof ToolError)) console.error(`assistant tool ${name} failed`, err);
+            send({ type: "status", id, label: tool.label, state: "error" });
+            if (!(err instanceof ToolError)) {
+              return { ok: false, result: "The tool failed. Try again later.", note: null, cards: 0 };
+            }
+            if (!isInputError(err.details)) failedTools.set(name, err);
+            return { ok: false, result: err.message, note: noteForModel(err.details), cards: 0 };
+          }
         }
       };
 
@@ -155,8 +197,9 @@ export async function POST(request: Request) {
 
           const results = await Promise.all(
             toolUses.map(async (use): Promise<Anthropic.Beta.BetaToolResultBlockParam> => {
-              const { ok, result } = await callTool(use.id, use.name, use.input);
-              return { type: "tool_result", tool_use_id: use.id, content: result, ...(!ok && { is_error: true }) };
+              const { ok, result, note } = await callTool(use.id, use.name, use.input);
+              const content = note ? `${result}\n${note}` : result;
+              return { type: "tool_result", tool_use_id: use.id, content, ...(!ok && { is_error: true }) };
             }),
           );
           messages.push({ role: "user", content: results });
