@@ -25,19 +25,15 @@ function getClient(): Promise<MongoClient> {
     })
     .catch((e) => {
       globalThis._mongoClient = undefined;
+      console.error("Error connecting to MongoDB:", e);
       throw e;
     });
   return globalThis._mongoClient;
 }
 
 export async function getDb(): Promise<Db> {
-  try {
-    const client = await getClient();
-    return client.db(process.env.MONGODB_DB ?? "matchday");
-  } catch (error) {
-    console.error("Error connecting to MongoDB:", error);
-    throw error;
-  }
+  const client = await getClient();
+  return client.db(process.env.MONGODB_DB ?? "matchday");
 }
 
 export async function fixturesCollection(): Promise<Collection<FixtureDoc>> {
