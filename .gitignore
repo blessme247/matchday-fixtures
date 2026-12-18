@@ -46,3 +46,6 @@ lighthouse/
 .agents/
 .claude/
 skills-lock.json
+
+# raw API samples kept for local reference
+src/lib/sample_response.json
