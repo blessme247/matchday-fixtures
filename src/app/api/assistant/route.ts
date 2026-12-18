@@ -5,7 +5,7 @@ import { allow, clientKey } from "@/lib/assistant/rate-limit";
 import { assistantTools } from "@/lib/assistant/tools";
 import { MAX_TURN_CHARS, MAX_TURNS, type ChatTurn, type StreamEvent } from "@/lib/assistant/protocol";
 
-const MODEL = "claude-opus-5-5";
+const MODEL = "claude-haiku-5-5";
 // Each tool round trip is one iteration; this stops a loop that never settles.
 const MAX_ITERATIONS = 8;
 // Per visitor, and for the whole site, so a public demo can't drain the credit.
@@ -161,8 +161,6 @@ export async function POST(request: Request) {
               model: MODEL,
               max_tokens: 64_000,
               output_config: { effort: "medium" },
-              betas: ["server-side-fallback-2026-07-01"],
-              fallbacks: "default",
               cache_control: { type: "ephemeral" },
               system: [
                 { type: "text", text: SYSTEM },
