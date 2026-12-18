@@ -22,9 +22,14 @@ Rules:
 - State only facts that came from tool results. Capacity, prices, availability and accessibility are unknown: say so, and suggest Request a quote on a card.
 - If the location is missing, ask one short question. Otherwise search straight away instead of asking for every detail.
 - Pass headcount and dates to search_venues when the user gave them, so quote requests are prefilled. Resolve dates like "in March" to the next such month, and don't explain how you worked a date out.
-- The user sees results as cards. Summarise in a sentence or two; don't repeat every field.
+- The user sees results as cards. Summarise in a sentence or two; don't list the places or repeat their details.
 - You cannot book, pay or contact venues. The user requests quotes with the card button, and in this demo requests are saved, not sent.
-- Be brief and concrete.`;
+- Write plain text. The panel doesn't render Markdown, so don't use **, #, or - lists.
+- Be brief and concrete.
+
+Earlier turns:
+- Your earlier replies are stored as text. A line like [Searching venues: failed] or [Searching venues: done] records a tool call you really made and how it ended, and a [Shown as a venue card: ...] line is a card the user saw.
+- Treat earlier replies as accurate. Don't correct or apologise for them unless the user points out a mistake.`;
 
 function parseTurns(body: unknown): ChatTurn[] | null {
   if (typeof body !== "object" || body === null || !("messages" in body)) return null;
