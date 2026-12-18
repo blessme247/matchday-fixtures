@@ -28,7 +28,7 @@ function field(input: unknown, name: string): unknown {
 
 function text(input: unknown, name: string, max: number): string {
   const value = field(input, name);
-  if (typeof value !== "string" || !value.trim()) throw new ToolError(`${name} is required`);
+  if (typeof value !== "string" || !value.trim()) throw new ToolError({ code: "invalid_parameter", message: `${name} is required`, retryable: false });
   return value.trim().slice(0, max);
 }
 
@@ -36,7 +36,7 @@ function optionalInt(input: unknown, name: string, min: number, max: number): nu
   const value = field(input, name);
   if (value === undefined || value === null) return null;
   if (!Number.isInteger(value) || (value as number) < min || (value as number) > max) {
-    throw new ToolError(`${name} must be a whole number from ${min} to ${max}`);
+    throw new ToolError({ code: "invalid_parameter", message: `${name} must be a whole number from ${min} to ${max}`, retryable: false });
   }
   return value as number;
 }
@@ -51,7 +51,7 @@ export function isIsoDate(value: unknown): value is string {
 function optionalDate(input: unknown, name: string): string | null {
   const value = field(input, name);
   if (value === undefined || value === null) return null;
-  if (!isIsoDate(value)) throw new ToolError(`${name} must be a date as YYYY-MM-DD`);
+  if (!isIsoDate(value)) throw new ToolError({ code: "invalid_parameter", message: `${name} must be a date as YYYY-MM-DD`, retryable: false });
   return value;
 }
 

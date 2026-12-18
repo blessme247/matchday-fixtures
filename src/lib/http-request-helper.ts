@@ -1,6 +1,6 @@
 import { hasDotSegment } from "./utils/has-dot-segment";
 
-const DEFAULT_TIMEOUT_MS = 10_000;
+const DEFAULT_TIMEOUT_MS = 20_000;
 // Enough of an error body to debug with, without flooding the log.
 const MAX_ERROR_BODY = 2_000;
 
@@ -22,6 +22,8 @@ export type HttpError = {
   statusCode: number | null;
   /** The response body, truncated. Upstreams usually say what was wrong here. */
   body: string | null;
+  /** From the Retry-After header, when the upstream sent one. */
+  retryAfterMs: number | null;
 };
 
 export type HttpResponse<T> =
@@ -51,7 +53,17 @@ export type HttpRequestHelperOptions = {
 };
 
 function describe(e: HttpError): string {
-  return `[${e.service}] ${e.method} ${e.path} failed (${e.statusCode ?? e.name}): ${e.message}${e.body ? ` | body: ${e.body}` : ""}`;
+  const retry = e.retryAfterMs !== null ? `, retry after ${e.retryAfterMs} ms` : "";
+  return `[${e.service}] ${e.method} ${e.path} failed (${e.statusCode ?? e.name}${retry}): ${e.message}${e.body ? ` | body: ${e.body}` : ""}`;
+}
+
+/** Retry-After is either delay-seconds or an HTTP date. */
+function parseRetryAfter(value: string | null | undefined): number | null {
+  if (!value?.trim()) return null;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, Math.round(seconds * 1000));
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? null : Math.max(0, date - Date.now());
 }
 
 /**
@@ -67,17 +79,28 @@ export class HttpRequestError extends Error {
   }
 }
 
-const DESCRIBED = /^\[([\w-]+)\] [A-Z]+ \S+ failed \((\d{3}|[a-z_]+)\)/;
+const DESCRIBED = /^\[([\w-]+)\] [A-Z]+ \S+ failed \((\d{3}|[a-z_]+)(?:, retry after (\d+) ms)?\)/;
 
 /**
  * Reads an HttpRequestError back, including one a cache boundary turned into a
  * plain Error. Null for any other error.
  */
-export function readHttpError(err: unknown): { service: string; statusCode: number | null } | null {
-  if (err instanceof HttpRequestError) return { service: err.error.service, statusCode: err.error.statusCode };
+export function readHttpError(
+  err: unknown,
+): { service: string; name: HttpErrorName; statusCode: number | null; retryAfterMs: number | null } | null {
+  if (err instanceof HttpRequestError) {
+    const { service, name, statusCode, retryAfterMs } = err.error;
+    return { service, name, statusCode, retryAfterMs };
+  }
   const match = err instanceof Error ? err.message.match(DESCRIBED) : null;
   if (!match) return null;
-  return { service: match[1], statusCode: /^\d+$/.test(match[2]) ? Number(match[2]) : null };
+  const isStatus = /^\d+$/.test(match[2]);
+  return {
+    service: match[1],
+    name: isStatus ? "http_error" : (match[2] as HttpErrorName),
+    statusCode: isStatus ? Number(match[2]) : null,
+    retryAfterMs: match[3] ? Number(match[3]) : null,
+  };
 }
 
 /**
@@ -121,6 +144,7 @@ export class HttpRequestHelper {
         path: logPath,
         statusCode: res?.status ?? null,
         body: body?.slice(0, MAX_ERROR_BODY) || null,
+        retryAfterMs: parseRetryAfter(res?.headers.get("retry-after")),
       };
       // A caller's own abort isn't a failure worth logging.
       if (name !== "aborted") console.error(describe(error));
