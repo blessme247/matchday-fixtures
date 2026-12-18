@@ -19,21 +19,24 @@ function applyEvent(parts: MessagePart[], event: StreamEvent): MessagePart[] {
       return [...parts, { type: "text", text: event.delta }];
     }
     case "status": {
-      const { type, id, label, state } = event;
+      const { type, id, label, state, retryable } = event;
       const i = parts.findIndex((p) => p.type === "status" && p.id === id);
-      const part: MessagePart = { type, id, label, state };
+      const part: MessagePart = { type, id, label, state, retryable };
       return i === -1 ? [...parts, part] : parts.with(i, part);
     }
     case "card":
       return [...parts, { type: "card", card: event.card }];
     case "error":
-      return [...parts, { type: "error", message: event.message }];
+      return [...parts, { type: "error", message: event.message, retryable: event.retryable }];
     case "done":
       return parts;
   }
 }
 
-/** Cards go back as text so later turns can refer to what the user saw. */
+/**
+ * Cards and finished tool calls go back as text so later turns can refer to what the user saw, and
+ * know which tools already ran.
+ */
 function toTurns(messages: UiMessage[]): ChatTurn[] {
   const turns: ChatTurn[] = [];
   for (const m of messages) {
@@ -43,7 +46,9 @@ function toTurns(messages: UiMessage[]): ChatTurn[] {
           ? p.text
           : p.type === "card"
             ? `[Shown as a ${p.card.kind} card: ${JSON.stringify(p.card.data)}]`
-            : "",
+            : p.type === "status" && p.state !== "running"
+              ? `[${p.label}: ${p.state === "error" ? "failed" : "done"}]`
+              : "",
       )
       .filter(Boolean)
       .join("\n")
@@ -128,7 +133,9 @@ export function Assistant({ demo = false }: { demo?: boolean }) {
         });
         if (res.status === 429 || res.status === 503) {
           const { error } = (await res.json().catch(() => ({}))) as { error?: string };
-          record((parts) => [...parts, { type: "error", message: error ?? "The assistant is unavailable right now." }]);
+          // Our own limiter (429) won't clear for an hour; 503 is a brief outage.
+          const retryable = res.status === 503;
+          record((parts) => [...parts, { type: "error", message: error ?? "The assistant is unavailable right now.", retryable }]);
           return;
         }
         if (!res.ok || !res.body) throw new Error(`Request failed (${res.status})`);
@@ -150,7 +157,7 @@ export function Assistant({ demo = false }: { demo?: boolean }) {
       } catch (err) {
         if (!controller.signal.aborted) {
           console.error(err);
-          record((parts) => [...parts, { type: "error", message: "Couldn't reach the assistant. Try again." }]);
+          record((parts) => [...parts, { type: "error", message: "Couldn't reach the assistant. Try again.", retryable: true }]);
         }
       } finally {
         abortRef.current = null;
@@ -165,7 +172,7 @@ export function Assistant({ demo = false }: { demo?: boolean }) {
   const lastFailed =
     !streaming &&
     last?.role === "assistant" &&
-    last.parts.some((p) => p.type === "error" || (p.type === "status" && p.state === "error"));
+    last.parts.some((p) => (p.type === "error" || (p.type === "status" && p.state === "error")) && p.retryable);
 
   /** Sends the last user message again, replacing the failed reply. */
   const retry = () => {

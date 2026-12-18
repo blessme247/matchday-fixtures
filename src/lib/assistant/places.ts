@@ -77,7 +77,7 @@ async function cachedSearch({ query, near, limit }: SearchArgs): Promise<Place[]
 
 /** Throws ToolError with a message for the model and the user. */
 export async function searchPlaces(args: SearchArgs): Promise<Place[]> {
-  if (!process.env.FOURSQUARE_API_KEY) throw new ToolError({ code: "missing_config", message: "Venue search isn't configured on this server.", retryable: false });
+  if (!process.env.FOURSQUARE_API_KEY) throw new ToolError({ code: "missing_config", message: "Venue search isn't available right now", retryable: false });
 
   try {
     return await cachedSearch(args);
@@ -87,7 +87,7 @@ export async function searchPlaces(args: SearchArgs): Promise<Place[]> {
     if (!http) console.error("foursquare search failed", err);
     const status = http?.statusCode;
     if (status === 401 || status === 403) {
-      throw new ToolError({ code: "missing_config", message: "Venue search isn't configured on this server.", retryable: false });
+      throw new ToolError({ code: "missing_config", message: "Venue search isn't available right now", retryable: false });
     }
     if (status === 402) {
       throw new ToolError({ code: "payment_required", message: "Venue search is out of free credit for this month.", retryable: false });

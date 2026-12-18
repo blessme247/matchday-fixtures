@@ -21,7 +21,7 @@ Tools:
 Rules:
 - State only facts that came from tool results. Capacity, prices, availability and accessibility are unknown: say so, and suggest Request a quote on a card.
 - If the location is missing, ask one short question. Otherwise search straight away instead of asking for every detail.
-- Pass headcount and dates to search_venues when the user gave them, so quote requests are prefilled. Resolve dates like "in March" to the next such month.
+- Pass headcount and dates to search_venues when the user gave them, so quote requests are prefilled. Resolve dates like "in March" to the next such month, and don't explain how you worked a date out.
 - The user sees results as cards. Summarise in a sentence or two; don't repeat every field.
 - You cannot book, pay or contact venues. The user requests quotes with the card button, and in this demo requests are saved, not sent.
 - Be brief and concrete.`;
@@ -65,10 +65,19 @@ function isInputError(details: ToolErrorDetails): boolean {
 /** Tells the model whether calling the tool again could help, so it doesn't burn quota retrying. */
 function noteForModel(details: ToolErrorDetails): string | null {
   if (isInputError(details)) return null;
-  if (!details.retryable) return "Retrying won't help. Don't call this tool again for this request.";
+  if (!details.retryable) {
+    return "This tool is unavailable on this server, and retrying won't help. Tell the user briefly. Don't offer to use it later, and don't suggest alternatives that would need it.";
+  }
   const minutes = Math.round((details.retryAfterMs ?? 0) / 60_000);
   const when = minutes > 0 ? `in about ${minutes} minute${minutes === 1 ? "" : "s"}` : "shortly";
   return `This is temporary. Don't call this tool again in this reply; tell the user to try again ${when}.`;
+}
+
+/** Rate limits, overload and dropped connections can clear; a missing key or a bad request can't. */
+function isRetryable(err: unknown): boolean {
+  if (err instanceof Anthropic.CredentialsError || err instanceof Anthropic.AuthenticationError) return false;
+  if (err instanceof Anthropic.BadRequestError || err instanceof Anthropic.PermissionDeniedError) return false;
+  return true;
 }
 
 function errorMessage(err: unknown): string {
@@ -130,7 +139,8 @@ export async function POST(request: Request) {
               if (!request.signal.aborted) continue;
             }
             if (!(err instanceof ToolError)) console.error(`assistant tool ${name} failed`, err);
-            send({ type: "status", id, label: tool.label, state: "error" });
+            const retryable = err instanceof ToolError ? err.details.retryable : true;
+            send({ type: "status", id, label: tool.label, state: "error", retryable });
             if (!(err instanceof ToolError)) {
               return { ok: false, result: "The tool failed. Try again later.", note: null, cards: 0 };
             }
@@ -176,7 +186,7 @@ export async function POST(request: Request) {
           const message = await response.finalMessage();
 
           if (message.stop_reason === "refusal") {
-            send({ type: "error", message: "I can't help with that request." });
+            send({ type: "error", message: "I can't help with that request.", retryable: false });
             break;
           }
           if (message.stop_reason === "pause_turn") {
@@ -187,7 +197,7 @@ export async function POST(request: Request) {
           const toolUses = message.content.filter((b) => b.type === "tool_use");
           if (toolUses.length === 0) break;
           if (message.stop_reason === "max_tokens") {
-            send({ type: "error", message: "The response was cut off. Try a narrower request." });
+            send({ type: "error", message: "The response was cut off. Try a narrower request.", retryable: false });
             break;
           }
 
@@ -207,7 +217,7 @@ export async function POST(request: Request) {
       } catch (err) {
         if (!request.signal.aborted) {
           console.error("assistant request failed", err);
-          send({ type: "error", message: errorMessage(err) });
+          send({ type: "error", message: errorMessage(err), retryable: isRetryable(err) });
         }
       } finally {
         if (!request.signal.aborted) controller.close();

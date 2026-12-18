@@ -15,11 +15,14 @@ export type AssistantCard = {
   data: unknown;
 };
 
+/** On a failed tool or an error: whether sending the same message again could succeed. */
+type Retryable = { retryable?: boolean };
+
 export type StreamEvent =
   | { type: "text"; delta: string }
-  | { type: "status"; id: string; label: string; state: "running" | "done" | "error" }
+  | ({ type: "status"; id: string; label: string; state: "running" | "done" | "error" } & Retryable)
   | { type: "card"; card: AssistantCard }
-  | { type: "error"; message: string }
+  | ({ type: "error"; message: string } & Retryable)
   | { type: "done" };
 
 /** What the client sends: the conversation so far, as plain text turns. */
@@ -27,9 +30,9 @@ export type ChatTurn = { role: "user" | "assistant"; content: string };
 
 export type MessagePart =
   | { type: "text"; text: string }
-  | { type: "status"; id: string; label: string; state: "running" | "done" | "error" }
+  | ({ type: "status"; id: string; label: string; state: "running" | "done" | "error" } & Retryable)
   | { type: "card"; card: AssistantCard }
-  | { type: "error"; message: string };
+  | ({ type: "error"; message: string } & Retryable);
 
 export type UiMessage = {
   id: string;
