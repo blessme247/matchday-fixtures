@@ -1,8 +1,32 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { fixturesCollection } from "@/lib/db";
+import type { FixtureDoc } from "@/lib/types";
 import { ToolError } from "./errors";
 import { searchPlaces } from "./places";
 import type { AssistantCard, VenueCardData } from "./protocol";
+
+/** Where the tools get their data. Swapped for saved data in eval mode (see eval/deps.ts). */
+export type ToolDeps = {
+  searchPlaces: typeof searchPlaces;
+  /** The next five scheduled matches where `pattern` matches a team's name or short name on one of `sides`. */
+  upcomingFixtures(pattern: RegExp, sides: ("home" | "away")[]): Promise<Pick<FixtureDoc, "home" | "away" | "venue" | "kickoff">[]>;
+};
+
+const liveDeps: ToolDeps = {
+  searchPlaces,
+  async upcomingFixtures(pattern, sides) {
+    const fixtures = await fixturesCollection();
+    return fixtures
+      .find({
+        status: "scheduled",
+        kickoff: { $gte: new Date() },
+        $or: sides.flatMap((side) => [{ [`${side}.name`]: pattern }, { [`${side}.short`]: pattern }]),
+      })
+      .sort({ kickoff: 1 })
+      .limit(5)
+      .toArray();
+  },
+};
 
 export type ToolOutput = {
   /** Sent back to the model as the tool_result. */
@@ -55,7 +79,7 @@ function optionalDate(input: unknown, name: string): string | null {
   return value;
 }
 
-const searchVenues: AssistantTool = {
+const searchVenues = (deps: ToolDeps): AssistantTool => ({
   label: "Searching venues",
   definition: {
     name: "search_venues",
@@ -88,7 +112,7 @@ const searchVenues: AssistantTool = {
     const dateFrom = optionalDate(input, "date_from");
     const dateTo = optionalDate(input, "date_to") ?? dateFrom;
 
-    const places = await searchPlaces({ query, near, limit: 5 });
+    const places = await deps.searchPlaces({ query, near, limit: 5 });
     if (places.length === 0) return { result: `No places found for "${query}" near ${near}.` };
 
     const cards = places.map((p): AssistantCard => {
@@ -119,7 +143,7 @@ const searchVenues: AssistantTool = {
     }));
     return { result: JSON.stringify(summary), cards };
   },
-};
+});
 
 function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -128,7 +152,7 @@ function escapeRegex(s: string) {
 // The feed names national sides by country.
 const ALIASES: Record<string, string> = { wallabies: "Australia", "all blacks": "New Zealand", springboks: "South Africa" };
 
-const findFixtures: AssistantTool = {
+const findFixtures = (deps: ToolDeps): AssistantTool => ({
   label: "Checking fixtures",
   definition: {
     name: "find_fixtures",
@@ -150,18 +174,7 @@ const findFixtures: AssistantTool = {
     const team = ALIASES[raw.toLowerCase()] ?? raw;
     const homeOnly = field(input, "home_only") === true;
     const pattern = new RegExp(escapeRegex(team), "i");
-    const sides = homeOnly ? ["home"] : ["home", "away"];
-
-    const fixtures = await fixturesCollection();
-    const upcoming = await fixtures
-      .find({
-        status: "scheduled",
-        kickoff: { $gte: new Date() },
-        $or: sides.flatMap((side) => [{ [`${side}.name`]: pattern }, { [`${side}.short`]: pattern }]),
-      })
-      .sort({ kickoff: 1 })
-      .limit(5)
-      .toArray();
+    const upcoming = await deps.upcomingFixtures(pattern, homeOnly ? ["home"] : ["home", "away"]);
 
     if (upcoming.length === 0) return { result: `No upcoming ${homeOnly ? "home " : ""}matches found for ${raw}.` };
 
@@ -175,11 +188,15 @@ const findFixtures: AssistantTool = {
     });
     return { result: lines.join("\n") };
   },
-};
+});
 
 /**
  * Tools the assistant may call. Keep them read-only (search, check
  * availability): anything that spends money or books goes through a card the
  * user approves, never a tool the model runs on its own.
  */
-export const assistantTools: AssistantTool[] = [searchVenues, findFixtures];
+export function createAssistantTools(deps: ToolDeps): AssistantTool[] {
+  return [searchVenues(deps), findFixtures(deps)];
+}
+
+export const assistantTools = createAssistantTools(liveDeps);

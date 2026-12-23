@@ -1,0 +1,614 @@
+[
+  {
+    "home": {
+      "name": "Australia",
+      "short": "AUS"
+    },
+    "away": {
+      "name": "Hong Kong",
+      "short": "HON"
+    },
+    "venue": {
+      "name": "Optus Stadium",
+      "city": "Perth",
+      "country": "Australia",
+      "timeZone": "Australia/Perth"
+    },
+    "kickoff": "2027-10-01T10:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Wales",
+      "short": "WAL"
+    },
+    "away": {
+      "name": "Zimbabwe",
+      "short": "ZIM"
+    },
+    "venue": {
+      "name": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": "Australia",
+      "timeZone": "Australia/Adelaide"
+    },
+    "kickoff": "2027-10-02T02:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "New Zealand",
+      "short": "NZL"
+    },
+    "away": {
+      "name": "Chile",
+      "short": "CHI"
+    },
+    "venue": {
+      "name": "Optus Stadium",
+      "city": "Perth",
+      "country": "Australia",
+      "timeZone": "Australia/Perth"
+    },
+    "kickoff": "2027-10-02T05:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "France",
+      "short": "FRA"
+    },
+    "away": {
+      "name": "United States of America",
+      "short": "USA"
+    },
+    "venue": {
+      "name": "Marvel Stadium",
+      "city": "Melbourne",
+      "country": "Australia",
+      "timeZone": "Australia/Melbourne"
+    },
+    "kickoff": "2027-10-02T07:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "England",
+      "short": "ENG"
+    },
+    "away": {
+      "name": "Tonga",
+      "short": "TON"
+    },
+    "venue": {
+      "name": "Suncorp Stadium",
+      "city": "Brisbane",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-02T10:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Japan",
+      "short": "JPN"
+    },
+    "away": {
+      "name": "Samoa",
+      "short": "SAM"
+    },
+    "venue": {
+      "name": "McDonald Jones Stadium",
+      "city": "Newcastle",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-03T01:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "South Africa",
+      "short": "SOU"
+    },
+    "away": {
+      "name": "Italy",
+      "short": "ITA"
+    },
+    "venue": {
+      "name": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": "Australia",
+      "timeZone": "Australia/Adelaide"
+    },
+    "kickoff": "2027-10-03T03:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Scotland",
+      "short": "SCO"
+    },
+    "away": {
+      "name": "Uruguay",
+      "short": "URU"
+    },
+    "venue": {
+      "name": "Marvel Stadium",
+      "city": "Melbourne",
+      "country": "Australia",
+      "timeZone": "Australia/Melbourne"
+    },
+    "kickoff": "2027-10-03T06:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Georgia",
+      "short": "GEO"
+    },
+    "away": {
+      "name": "Romania",
+      "short": "ROM"
+    },
+    "venue": {
+      "name": "Queensland Country Bank Stadium",
+      "city": "Townsville",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-03T10:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Fiji",
+      "short": "FIJ"
+    },
+    "away": {
+      "name": "Spain",
+      "short": "SPA"
+    },
+    "venue": {
+      "name": "McDonald Jones Stadium",
+      "city": "Newcastle",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-04T03:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Ireland",
+      "short": "IRE"
+    },
+    "away": {
+      "name": "Portugal",
+      "short": "POR"
+    },
+    "venue": {
+      "name": "Allianz Stadium",
+      "city": "Sydney",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-04T06:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Argentina",
+      "short": "ARG"
+    },
+    "away": {
+      "name": "Canada",
+      "short": "CAN"
+    },
+    "venue": {
+      "name": "Suncorp Stadium",
+      "city": "Brisbane",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-04T08:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Wales",
+      "short": "WAL"
+    },
+    "away": {
+      "name": "Tonga",
+      "short": "TON"
+    },
+    "venue": {
+      "name": "Marvel Stadium",
+      "city": "Melbourne",
+      "country": "Australia",
+      "timeZone": "Australia/Melbourne"
+    },
+    "kickoff": "2027-10-08T07:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "England",
+      "short": "ENG"
+    },
+    "away": {
+      "name": "Zimbabwe",
+      "short": "ZIM"
+    },
+    "venue": {
+      "name": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": "Australia",
+      "timeZone": "Australia/Adelaide"
+    },
+    "kickoff": "2027-10-08T09:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "United States of America",
+      "short": "USA"
+    },
+    "away": {
+      "name": "Samoa",
+      "short": "SAM"
+    },
+    "venue": {
+      "name": "Optus Stadium",
+      "city": "Perth",
+      "country": "Australia",
+      "timeZone": "Australia/Perth"
+    },
+    "kickoff": "2027-10-09T04:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "New Zealand",
+      "short": "NZL"
+    },
+    "away": {
+      "name": "Australia",
+      "short": "AUS"
+    },
+    "venue": {
+      "name": "Accor Stadium",
+      "city": "Sydney",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-09T06:10:00.000Z"
+  },
+  {
+    "home": {
+      "name": "France",
+      "short": "FRA"
+    },
+    "away": {
+      "name": "Japan",
+      "short": "JPN"
+    },
+    "venue": {
+      "name": "Suncorp Stadium",
+      "city": "Brisbane",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-09T08:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Chile",
+      "short": "CHI"
+    },
+    "away": {
+      "name": "Hong Kong",
+      "short": "HON"
+    },
+    "venue": {
+      "name": "Queensland Country Bank Stadium",
+      "city": "Townsville",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-09T10:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Fiji",
+      "short": "FIJ"
+    },
+    "away": {
+      "name": "Canada",
+      "short": "CAN"
+    },
+    "venue": {
+      "name": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": "Australia",
+      "timeZone": "Australia/Adelaide"
+    },
+    "kickoff": "2027-10-10T01:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Argentina",
+      "short": "ARG"
+    },
+    "away": {
+      "name": "Spain",
+      "short": "SPA"
+    },
+    "venue": {
+      "name": "Marvel Stadium",
+      "city": "Melbourne",
+      "country": "Australia",
+      "timeZone": "Australia/Melbourne"
+    },
+    "kickoff": "2027-10-10T04:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "South Africa",
+      "short": "SOU"
+    },
+    "away": {
+      "name": "Georgia",
+      "short": "GEO"
+    },
+    "venue": {
+      "name": "Suncorp Stadium",
+      "city": "Brisbane",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-10T06:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Ireland",
+      "short": "IRE"
+    },
+    "away": {
+      "name": "Scotland",
+      "short": "SCO"
+    },
+    "venue": {
+      "name": "Optus Stadium",
+      "city": "Perth",
+      "country": "Australia",
+      "timeZone": "Australia/Perth"
+    },
+    "kickoff": "2027-10-10T09:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Uruguay",
+      "short": "URU"
+    },
+    "away": {
+      "name": "Portugal",
+      "short": "POR"
+    },
+    "venue": {
+      "name": "McDonald Jones Stadium",
+      "city": "Newcastle",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-11T06:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Italy",
+      "short": "ITA"
+    },
+    "away": {
+      "name": "Romania",
+      "short": "ROM"
+    },
+    "venue": {
+      "name": "Allianz Stadium",
+      "city": "Sydney",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-11T08:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "New Zealand",
+      "short": "NZL"
+    },
+    "away": {
+      "name": "Hong Kong",
+      "short": "HON"
+    },
+    "venue": {
+      "name": "Marvel Stadium",
+      "city": "Melbourne",
+      "country": "Australia",
+      "timeZone": "Australia/Melbourne"
+    },
+    "kickoff": "2027-10-15T06:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Japan",
+      "short": "JPN"
+    },
+    "away": {
+      "name": "United States of America",
+      "short": "USA"
+    },
+    "venue": {
+      "name": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": "Australia",
+      "timeZone": "Australia/Adelaide"
+    },
+    "kickoff": "2027-10-15T09:30:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Tonga",
+      "short": "TON"
+    },
+    "away": {
+      "name": "Zimbabwe",
+      "short": "ZIM"
+    },
+    "venue": {
+      "name": "Queensland Country Bank Stadium",
+      "city": "Townsville",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-15T10:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Argentina",
+      "short": "ARG"
+    },
+    "away": {
+      "name": "Fiji",
+      "short": "FIJ"
+    },
+    "venue": {
+      "name": "Adelaide Oval",
+      "city": "Adelaide",
+      "country": "Australia",
+      "timeZone": "Australia/Adelaide"
+    },
+    "kickoff": "2027-10-16T02:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Australia",
+      "short": "AUS"
+    },
+    "away": {
+      "name": "Chile",
+      "short": "CHI"
+    },
+    "venue": {
+      "name": "Suncorp Stadium",
+      "city": "Brisbane",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-16T05:10:00.000Z"
+  },
+  {
+    "home": {
+      "name": "England",
+      "short": "ENG"
+    },
+    "away": {
+      "name": "Wales",
+      "short": "WAL"
+    },
+    "venue": {
+      "name": "Accor Stadium",
+      "city": "Sydney",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-16T08:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Spain",
+      "short": "SPA"
+    },
+    "away": {
+      "name": "Canada",
+      "short": "CAN"
+    },
+    "venue": {
+      "name": "Queensland Country Bank Stadium",
+      "city": "Townsville",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-16T10:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Italy",
+      "short": "ITA"
+    },
+    "away": {
+      "name": "Georgia",
+      "short": "GEO"
+    },
+    "venue": {
+      "name": "McDonald Jones Stadium",
+      "city": "Newcastle",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-17T01:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Ireland",
+      "short": "IRE"
+    },
+    "away": {
+      "name": "Uruguay",
+      "short": "URU"
+    },
+    "venue": {
+      "name": "Marvel Stadium",
+      "city": "Melbourne",
+      "country": "Australia",
+      "timeZone": "Australia/Melbourne"
+    },
+    "kickoff": "2027-10-17T03:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "Scotland",
+      "short": "SCO"
+    },
+    "away": {
+      "name": "Portugal",
+      "short": "POR"
+    },
+    "venue": {
+      "name": "Suncorp Stadium",
+      "city": "Brisbane",
+      "country": "Australia",
+      "timeZone": "Australia/Brisbane"
+    },
+    "kickoff": "2027-10-17T06:15:00.000Z"
+  },
+  {
+    "home": {
+      "name": "France",
+      "short": "FRA"
+    },
+    "away": {
+      "name": "Samoa",
+      "short": "SAM"
+    },
+    "venue": {
+      "name": "Allianz Stadium",
+      "city": "Sydney",
+      "country": "Australia",
+      "timeZone": "Australia/Sydney"
+    },
+    "kickoff": "2027-10-17T08:45:00.000Z"
+  },
+  {
+    "home": {
+      "name": "South Africa",
+      "short": "SOU"
+    },
+    "away": {
+      "name": "Romania",
+      "short": "ROM"
+    },
+    "venue": {
+      "name": "Optus Stadium",
+      "city": "Perth",
+      "country": "Australia",
+      "timeZone": "Australia/Perth"
+    },
+    "kickoff": "2027-10-17T11:15:00.000Z"
+  }
+]
