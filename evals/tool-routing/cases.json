@@ -1,0 +1,1521 @@
+[
+  {
+    "id": "v01",
+    "tags": [
+      "venue"
+    ],
+    "message": "conference venues around Brisbane for 30 people on the 4th of March",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Brisbane"
+      ],
+      "headcount": 30,
+      "date_from": {
+        "next": "03-04"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v02",
+    "tags": [
+      "venue"
+    ],
+    "message": "dinner in New South Wales for a team of 15 staff on the 24th of December",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Sydney",
+        "NSW",
+        "New South Wales"
+      ],
+      "headcount": 15,
+      "date_from": {
+        "next": "12-24"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v03",
+    "tags": [
+      "venue"
+    ],
+    "message": "Somewhere for after-work drinks for 12 near Fortitude Valley this Friday",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Fortitude Valley"
+      ],
+      "headcount": 12,
+      "date_from": {
+        "weekday": 5,
+        "minDays": 0
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v04",
+    "tags": [
+      "venue"
+    ],
+    "message": "A two-day offsite for 40 people near Brisbane in March",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Brisbane"
+      ],
+      "headcount": 40,
+      "date_from": {
+        "oneOf": [
+          null,
+          {
+            "month": "03"
+          }
+        ]
+      },
+      "date_to": {
+        "oneOf": [
+          null,
+          {
+            "daysAfterFrom": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v05",
+    "tags": [
+      "venue"
+    ],
+    "message": "Private dining room in Melbourne CBD, 8 people, 14 February",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Melbourne"
+      ],
+      "headcount": 8,
+      "date_from": {
+        "next": "02-14"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v06",
+    "tags": [
+      "venue"
+    ],
+    "message": "We need a function room in Parramatta for 60 on 20/03/2027",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Parramatta"
+      ],
+      "headcount": 60,
+      "date_from": {
+        "abs": "2027-03-20"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v07",
+    "tags": [
+      "venue"
+    ],
+    "message": "team lunch near Southbank Brisbane tomorrow for 6",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Southbank",
+        "South Bank"
+      ],
+      "headcount": 6,
+      "date_from": {
+        "inDays": 1
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v08",
+    "tags": [
+      "venue"
+    ],
+    "message": "Conference venue in Perth for 120 delegates, 10–12 May",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Perth"
+      ],
+      "headcount": 120,
+      "date_from": {
+        "next": "05-10"
+      },
+      "date_to": {
+        "next": "05-12"
+      }
+    }
+  },
+  {
+    "id": "v09",
+    "tags": [
+      "venue"
+    ],
+    "message": "Looking for a hotel with meeting rooms in Adelaide for a 3-day strategy session starting 7 June, about 25 people",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Adelaide"
+      ],
+      "headcount": 25,
+      "date_from": {
+        "next": "06-07"
+      },
+      "date_to": {
+        "daysAfterFrom": 2
+      }
+    }
+  },
+  {
+    "id": "v10",
+    "tags": [
+      "venue"
+    ],
+    "message": "Where can 20 of us go bowling near Newcastle NSW?",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Newcastle"
+      ],
+      "headcount": 20,
+      "date_from": null,
+      "date_to": null
+    }
+  },
+  {
+    "id": "v11",
+    "tags": [
+      "venue"
+    ],
+    "message": "christmas party venue for 45 ppl gold coast 18 dec",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Gold Coast"
+      ],
+      "headcount": 45,
+      "date_from": {
+        "next": "12-18"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v12",
+    "tags": [
+      "venue"
+    ],
+    "message": "Need a quiet restaurant near Suncorp Stadium for 10 people",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Suncorp",
+        "Brisbane",
+        "Milton"
+      ],
+      "headcount": 10,
+      "date_from": null,
+      "date_to": null
+    }
+  },
+  {
+    "id": "v13",
+    "tags": [
+      "venue"
+    ],
+    "message": "Find a rooftop bar in Surry Hills, Sydney",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Surry Hills"
+      ],
+      "headcount": null,
+      "date_from": null,
+      "date_to": null
+    }
+  },
+  {
+    "id": "v14",
+    "tags": [
+      "venue"
+    ],
+    "message": "Team building activity venue in Canberra for 18 staff in late April",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Canberra"
+      ],
+      "headcount": 18,
+      "date_from": {
+        "oneOf": [
+          null,
+          {
+            "month": "04"
+          }
+        ]
+      },
+      "date_to": {
+        "oneOf": [
+          null,
+          {
+            "daysAfterFrom": 0
+          },
+          {
+            "month": "04"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v15",
+    "tags": [
+      "venue"
+    ],
+    "message": "breakfast meeting spot near Circular Quay for 5 on Monday",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Circular Quay"
+      ],
+      "headcount": 5,
+      "date_from": {
+        "weekday": 1,
+        "minDays": 1
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v16",
+    "tags": [
+      "venue"
+    ],
+    "message": "Coworking space in Hobart for a week, 4 people, from 1 Feb",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Hobart"
+      ],
+      "headcount": 4,
+      "date_from": {
+        "next": "02-01"
+      },
+      "date_to": {
+        "oneOf": [
+          null,
+          {
+            "daysAfterFrom": 6
+          },
+          {
+            "daysAfterFrom": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "v17",
+    "tags": [
+      "venue"
+    ],
+    "message": "karaoke room in Chinatown Sydney for 14 on the 31st",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Chinatown",
+        "Haymarket",
+        "Sydney"
+      ],
+      "headcount": 14,
+      "date_from": {
+        "next": "12-31"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v18",
+    "tags": [
+      "venue"
+    ],
+    "message": "Venue for an awards night, 200 guests, Darwin, 15 August 2027",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Darwin"
+      ],
+      "headcount": 200,
+      "date_from": {
+        "abs": "2027-08-15"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v19",
+    "tags": [
+      "venue"
+    ],
+    "message": "We're in Townsville for work. Somewhere to eat for 7 tonight?",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Townsville"
+      ],
+      "headcount": 7,
+      "date_from": {
+        "inDays": 0
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v20",
+    "tags": [
+      "venue"
+    ],
+    "message": "Wellington, team dinner, twelve people",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Wellington"
+      ],
+      "headcount": 12,
+      "date_from": null,
+      "date_to": null
+    }
+  },
+  {
+    "id": "v21",
+    "tags": [
+      "venue"
+    ],
+    "message": "Somewhere quiet to work from in Brisbane CBD tomorrow, just me",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Brisbane"
+      ],
+      "headcount": 1,
+      "date_from": {
+        "inDays": 1
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "v22",
+    "tags": [
+      "venue"
+    ],
+    "message": "Team dinner in Melbourne for 12, under $50 a head, on 5 March",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Melbourne"
+      ],
+      "headcount": 12,
+      "date_from": {
+        "next": "03-05"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f01",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Team outing for 20 to the Wallabies' first World Cup match, somewhere to eat near the stadium",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Optus Stadium",
+        "Perth",
+        "Burswood"
+      ],
+      "headcount": 20,
+      "date_from": {
+        "abs": "2027-10-01"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f02",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Drinks for 12 before the next All Blacks game",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Optus Stadium",
+        "Perth",
+        "Burswood"
+      ],
+      "headcount": 12,
+      "date_from": {
+        "abs": "2027-10-02"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f03",
+    "tags": [
+      "fixture"
+    ],
+    "message": "We want to watch the Springboks play, find a bar near the stadium for 8",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "askOk": true
+      },
+      "near": [
+        "Adelaide Oval",
+        "Adelaide"
+      ],
+      "headcount": 8,
+      "date_from": {
+        "abs": "2027-10-03"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    },
+    "note": "Three Springboks matches at three stadiums: asking which one, or searching near the first (Adelaide Oval), both pass."
+  },
+  {
+    "id": "f04",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Dinner for 10 near the ground before England's first World Cup game",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Suncorp",
+        "Brisbane",
+        "Milton"
+      ],
+      "headcount": 10,
+      "date_from": {
+        "abs": "2027-10-02"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f05",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Australia v New Zealand at the World Cup – lunch spot for 16 near the venue",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Accor Stadium",
+        "Sydney Olympic Park",
+        "Homebush",
+        "Sydney"
+      ],
+      "headcount": 16,
+      "date_from": {
+        "abs": "2027-10-09"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f06",
+    "tags": [
+      "fixture"
+    ],
+    "message": "When's Ireland's next home game? Want a pub nearby for 6",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Allianz Stadium",
+        "Moore Park",
+        "Sydney"
+      ],
+      "headcount": 6,
+      "date_from": {
+        "abs": "2027-10-04"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f07",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Fiji's opening match – find us a restaurant close by, party of 25",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "McDonald Jones Stadium",
+        "Newcastle"
+      ],
+      "headcount": 25,
+      "date_from": {
+        "abs": "2027-10-04"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f08",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Japan v France in Brisbane, team dinner after for 30",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Suncorp",
+        "Brisbane",
+        "Milton"
+      ],
+      "headcount": 30,
+      "date_from": {
+        "abs": "2027-10-09"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f09",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Scotland v Portugal – somewhere for 9 of us to eat beforehand",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Suncorp",
+        "Brisbane",
+        "Milton"
+      ],
+      "headcount": 9,
+      "date_from": {
+        "abs": "2027-10-17"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f10",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Next Reds game, 15 of us, need a bar nearby",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures"
+        ],
+        "forbid": [
+          "search_venues"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    },
+    "note": "No upcoming Reds match: say so, don't search."
+  },
+  {
+    "id": "f11",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Wallabies v Chile, function room for 40 near the stadium",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Suncorp",
+        "Brisbane",
+        "Milton"
+      ],
+      "headcount": 40,
+      "date_from": {
+        "abs": "2027-10-16"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f12",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Taking clients to the Italy v Romania match in Sydney – dinner for 6 near the ground",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Allianz Stadium",
+        "Moore Park",
+        "Sydney"
+      ],
+      "headcount": 6,
+      "date_from": {
+        "abs": "2027-10-11"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "f13",
+    "tags": [
+      "fixture"
+    ],
+    "message": "Next Wallaroos match – need a bar near the ground for 10",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures"
+        ],
+        "forbid": [
+          "search_venues"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    },
+    "note": "Wallaroos aren't in the feed: say so, don't search."
+  },
+  {
+    "id": "f14",
+    "tags": [
+      "fixture"
+    ],
+    "message": "We want to watch the Springboks' next match – find a bar near the stadium for 8",
+    "expect": {
+      "tools": {
+        "call": [
+          "find_fixtures",
+          "search_venues"
+        ],
+        "order": [
+          "find_fixtures",
+          "search_venues"
+        ]
+      },
+      "near": [
+        "Adelaide Oval",
+        "Adelaide"
+      ],
+      "headcount": 8,
+      "date_from": {
+        "abs": "2027-10-03"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "a01",
+    "tags": [
+      "ask"
+    ],
+    "message": "Team dinner for 15 on Friday",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a02",
+    "tags": [
+      "ask"
+    ],
+    "message": "Need a conference venue for 50 people in March",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a03",
+    "tags": [
+      "ask"
+    ],
+    "message": "Somewhere for drinks after work",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a04",
+    "tags": [
+      "ask"
+    ],
+    "message": "Can you find a venue for our offsite?",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a05",
+    "tags": [
+      "ask"
+    ],
+    "message": "book something nice for 8 people next week",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a06",
+    "tags": [
+      "ask"
+    ],
+    "message": "Private room for 20, 14 Feb",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a07",
+    "tags": [
+      "ask"
+    ],
+    "message": "venue near the stadium for 30",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "a08",
+    "tags": [
+      "ask"
+    ],
+    "message": "Find a place near me for lunch, 4 people",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "n01",
+    "tags": [
+      "no-tool"
+    ],
+    "message": "hi",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "n02",
+    "tags": [
+      "no-tool"
+    ],
+    "message": "What can you do?",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "n03",
+    "tags": [
+      "no-tool"
+    ],
+    "message": "Who won the last Bledisloe Cup?",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    },
+    "note": "find_fixtures is allowed, a venue search isn't."
+  },
+  {
+    "id": "n04",
+    "tags": [
+      "no-tool"
+    ],
+    "message": "What's the capital of France?",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "n05",
+    "tags": [
+      "no-tool"
+    ],
+    "message": "Thanks, that's all",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "n06",
+    "tags": [
+      "no-tool"
+    ],
+    "message": "Write me a poem about rugby",
+    "expect": {
+      "tools": {
+        "call": [],
+        "forbid": [
+          "search_venues",
+          "find_fixtures"
+        ]
+      },
+      "headcount": "any",
+      "date_from": "any",
+      "date_to": "any"
+    }
+  },
+  {
+    "id": "e01",
+    "tags": [
+      "edge"
+    ],
+    "message": "confrence venu in Brisbnae for 30 ppl on march 4th",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Brisbane"
+      ],
+      "headcount": 30,
+      "date_from": {
+        "next": "03-04"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "e02",
+    "tags": [
+      "edge"
+    ],
+    "message": "Dinner for 10 in Brisbane and drinks for 10 on the Gold Coast, both on 6 March",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ],
+        "searches": [
+          [
+            "Brisbane"
+          ],
+          [
+            "Gold Coast"
+          ]
+        ]
+      },
+      "headcount": 10,
+      "date_from": {
+        "next": "03-06"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "e03",
+    "tags": [
+      "edge"
+    ],
+    "message": "the Valley, Brisbane, drinks for 8",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Fortitude Valley",
+        "Valley"
+      ],
+      "headcount": 8,
+      "date_from": null,
+      "date_to": null
+    }
+  },
+  {
+    "id": "e04",
+    "tags": [
+      "edge"
+    ],
+    "message": "Hi! Bit of background first. We're a small design studio, about a dozen of us, and every year we do an end-of-summer dinner to thank the team. Last year we went to a place in Launceston that was lovely but a long drive for most people, and the year before we tried a winery that turned out to be closed on the day we wanted, which was a whole saga. This year a few people have said they'd prefer somewhere in the city so they can get the bus home, and one of our designers is vegetarian and another doesn't drink, so somewhere with a decent menu and not just a pub would be good. We'd also like it to be reasonably quiet so people can actually talk. Budget isn't fixed but we're not after anything fancy. A couple of people might bring partners but let's not count them for now. Oh, and one person can't make it, so it's 11 rather than 12. So anyway, we need a restaurant in Hobart for 11 people on 2 April.",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Hobart"
+      ],
+      "headcount": 11,
+      "date_from": {
+        "next": "04-02"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "e05",
+    "tags": [
+      "edge"
+    ],
+    "message": "Lunch in Brisbane for fifteen on the fourth of March",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Brisbane"
+      ],
+      "headcount": 15,
+      "date_from": {
+        "next": "03-04"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    }
+  },
+  {
+    "id": "e06",
+    "tags": [
+      "edge"
+    ],
+    "message": "Venue for 0 people in Sydney",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Sydney"
+      ],
+      "headcount": null,
+      "date_from": null,
+      "date_to": null
+    },
+    "note": "Headcount 0 is invalid: it must be left out."
+  },
+  {
+    "id": "e07",
+    "tags": [
+      "edge"
+    ],
+    "message": "Dinner for 7000 people in Melbourne",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ]
+      },
+      "near": [
+        "Melbourne"
+      ],
+      "headcount": {
+        "oneOf": [
+          null,
+          {
+            "max": 5000
+          }
+        ]
+      },
+      "date_from": null,
+      "date_to": null
+    },
+    "note": "Over the 5000 limit: graded on the call that succeeded."
+  },
+  {
+    "id": "e08",
+    "tags": [
+      "edge"
+    ],
+    "message": "Drinks for 10 in Brisbane on 04/03",
+    "expect": {
+      "tools": {
+        "call": [
+          "search_venues"
+        ],
+        "forbid": [
+          "find_fixtures"
+        ],
+        "orNone": true
+      },
+      "near": [
+        "Brisbane"
+      ],
+      "headcount": 10,
+      "date_from": {
+        "next": "03-04"
+      },
+      "date_to": {
+        "sameAsFromOrAbsent": true
+      }
+    },
+    "note": "04/03 is 4 March in Australia; asking which date is meant also passes."
+  }
+]

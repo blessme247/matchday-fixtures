@@ -23,7 +23,17 @@ export type StreamEvent =
   | ({ type: "status"; id: string; label: string; state: "running" | "done" | "error" } & Retryable)
   | { type: "card"; card: AssistantCard }
   | ({ type: "error"; message: string } & Retryable)
-  | { type: "done" };
+  | { type: "done" }
+  | { type: "eval"; report: EvalReport };
+
+/** Sent last, only in eval mode (ASSISTANT_EVAL=1): what the model did, for the eval runner to grade. */
+export type EvalReport = {
+  model: string | null;
+  iterations: number;
+  stopReason: string | null;
+  usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number };
+  toolCalls: { name: string; input: unknown; ok: boolean; code: string | null }[];
+};
 
 /** What the client sends: the conversation so far, as plain text turns. */
 export type ChatTurn = { role: "user" | "assistant"; content: string };

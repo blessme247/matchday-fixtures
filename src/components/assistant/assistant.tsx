@@ -29,6 +29,7 @@ function applyEvent(parts: MessagePart[], event: StreamEvent): MessagePart[] {
     case "error":
       return [...parts, { type: "error", message: event.message, retryable: event.retryable }];
     case "done":
+    case "eval":
       return parts;
   }
 }

@@ -2,8 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { runMock } from "@/lib/assistant/mock";
 import { ToolError, type ToolErrorDetails } from "@/lib/assistant/errors";
 import { allow, clientKey } from "@/lib/assistant/rate-limit";
-import { assistantTools } from "@/lib/assistant/tools";
-import { MAX_TURN_CHARS, MAX_TURNS, type ChatTurn, type StreamEvent } from "@/lib/assistant/protocol";
+import { assistantTools, createAssistantTools } from "@/lib/assistant/tools";
+import { MAX_TURN_CHARS, MAX_TURNS, type ChatTurn, type EvalReport, type StreamEvent } from "@/lib/assistant/protocol";
 
 const MODEL = "claude-haiku-5-5";
 // Each tool round trip is one iteration; this stops a loop that never settles.
@@ -11,6 +11,11 @@ const MAX_ITERATIONS = 8;
 // Per visitor, and for the whole site, so a public demo can't drain the credit.
 const PER_CLIENT_PER_HOUR = 20;
 const SITE_PER_DAY = 300;
+/**
+ * Eval mode, for scripts/eval-tool-routing.ts against `next dev`: saved tool data, no rate limits, and a closing
+ * `eval` event with the model's tool calls and usage. Never on in production.
+ */
+const EVAL_MODE = process.env.ASSISTANT_EVAL === "1" && process.env.NODE_ENV !== "production";
 
 const SYSTEM = `You are the assistant inside Matchday, a rugby fixtures and results site. You help people plan team events: offsites, team dinners and outings to matches.
 
@@ -92,10 +97,8 @@ function errorMessage(err: unknown): string {
   return "Something went wrong. Try again.";
 }
 
-export async function POST(request: Request) {
-  const turns = parseTurns(await request.json().catch(() => null));
-  if (!turns) return Response.json({ error: "Invalid conversation" }, { status: 400 });
-
+/** A response to send instead of the stream when the visitor or the site is over its limit. */
+async function rateLimit(request: Request): Promise<Response | null> {
   try {
     if (!(await allow("assistant", clientKey(request), PER_CLIENT_PER_HOUR, 3600))) {
       return Response.json({ error: "You've sent a lot of messages. Try again in an hour." }, { status: 429 });
@@ -103,11 +106,28 @@ export async function POST(request: Request) {
     if (!(await allow("assistant", "site", SITE_PER_DAY, 86_400))) {
       return Response.json({ error: "The assistant has reached today's limit. Try again tomorrow." }, { status: 429 });
     }
+    return null;
   } catch (err) {
     // Without the counter there's no limit, so don't spend credit.
     console.error("assistant rate limit unavailable", err);
     return Response.json({ error: "The assistant is unavailable right now." }, { status: 503 });
   }
+}
+
+export async function POST(request: Request) {
+  const body: unknown = await request.json().catch(() => null);
+  const turns = parseTurns(body);
+  if (!turns) return Response.json({ error: "Invalid conversation" }, { status: 400 });
+
+  // The tool-routing eval grades only the tool calls, so it can stop before the written reply to save tokens.
+  const stopAfterSearch =
+    EVAL_MODE && (body as { eval?: { stopAfterSearch?: unknown } }).eval?.stopAfterSearch === true;
+  const tools = EVAL_MODE
+    ? createAssistantTools((await import("@/lib/assistant/eval/deps")).evalDeps)
+    : assistantTools;
+
+  const limited = EVAL_MODE ? null : await rateLimit(request);
+  if (limited) return limited;
 
   const encoder = new TextEncoder();
 
@@ -120,15 +140,28 @@ export async function POST(request: Request) {
 
       // Tools whose service failed during this request. The model is told not to call them again; this makes sure.
       const failedTools = new Map<string, ToolError>();
+      const report: EvalReport = {
+        model: null,
+        iterations: 0,
+        stopReason: null,
+        usage: { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+        toolCalls: [],
+      };
 
       /** Runs a tool, streaming its status and cards to the panel. Retries once after a short wait. */
       const callTool = async (id: string, name: string, input: unknown) => {
-        const tool = assistantTools.find((t) => t.definition.name === name);
-        if (!tool) return { ok: false, result: "Unknown tool", note: null, cards: 0 };
+        const outcome = await runTool(id, name, input);
+        report.toolCalls.push({ name, input, ok: outcome.ok, code: outcome.code });
+        return outcome;
+      };
+
+      const runTool = async (id: string, name: string, input: unknown) => {
+        const tool = tools.find((t) => t.definition.name === name);
+        if (!tool) return { ok: false, result: "Unknown tool", note: null, cards: 0, code: "unknown_tool" };
         const failed = failedTools.get(name);
         if (failed) {
           const note = "This tool already failed in this reply, so it wasn't called again. Tell the user instead.";
-          return { ok: false, result: failed.message, note, cards: 0 };
+          return { ok: false, result: failed.message, note, cards: 0, code: "blocked_repeat" };
         }
         send({ type: "status", id, label: tool.label, state: "running" });
         for (let attempt = 1; ; attempt++) {
@@ -136,7 +169,7 @@ export async function POST(request: Request) {
             const output = await tool.run(input);
             send({ type: "status", id, label: tool.label, state: "done" });
             for (const card of output.cards ?? []) send({ type: "card", card });
-            return { ok: true, result: output.result, note: null, cards: output.cards?.length ?? 0 };
+            return { ok: true, result: output.result, note: null, cards: output.cards?.length ?? 0, code: null };
           } catch (err) {
             const delay = attempt === 1 ? inlineRetryDelay(err) : null;
             if (delay !== null && !request.signal.aborted) {
@@ -147,10 +180,10 @@ export async function POST(request: Request) {
             const retryable = err instanceof ToolError ? err.details.retryable : true;
             send({ type: "status", id, label: tool.label, state: "error", retryable });
             if (!(err instanceof ToolError)) {
-              return { ok: false, result: "The tool failed. Try again later.", note: null, cards: 0 };
+              return { ok: false, result: "The tool failed. Try again later.", note: null, cards: 0, code: "unexpected" };
             }
             if (!isInputError(err.details)) failedTools.set(name, err);
-            return { ok: false, result: err.message, note: noteForModel(err.details), cards: 0 };
+            return { ok: false, result: err.message, note: noteForModel(err.details), cards: 0, code: err.details.code };
           }
         }
       };
@@ -166,7 +199,7 @@ export async function POST(request: Request) {
         }
 
         const client = new Anthropic();
-        const tools = assistantTools.map((t) => ({ ...t.definition, eager_input_streaming: true }));
+        const definitions = tools.map((t) => ({ ...t.definition, eager_input_streaming: true }));
         const messages: Anthropic.Beta.BetaMessageParam[] = turns;
         const today = new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Brisbane" });
 
@@ -181,7 +214,7 @@ export async function POST(request: Request) {
                 { type: "text", text: SYSTEM },
                 { type: "text", text: `Today is ${today}.` },
               ],
-              tools,
+              tools: definitions,
               messages,
             },
             { signal: request.signal },
@@ -189,6 +222,13 @@ export async function POST(request: Request) {
           response.on("text", (delta) => send({ type: "text", delta }));
 
           const message = await response.finalMessage();
+          report.model = message.model;
+          report.iterations += 1;
+          report.stopReason = message.stop_reason;
+          report.usage.input_tokens += message.usage.input_tokens;
+          report.usage.output_tokens += message.usage.output_tokens;
+          report.usage.cache_read_input_tokens += message.usage.cache_read_input_tokens ?? 0;
+          report.usage.cache_creation_input_tokens += message.usage.cache_creation_input_tokens ?? 0;
 
           if (message.stop_reason === "refusal") {
             send({ type: "error", message: "I can't help with that request.", retryable: false });
@@ -208,14 +248,18 @@ export async function POST(request: Request) {
 
           messages.push({ role: "assistant", content: message.content });
 
+          let searched = false;
           const results = await Promise.all(
             toolUses.map(async (use): Promise<Anthropic.Beta.BetaToolResultBlockParam> => {
               const { ok, result, note } = await callTool(use.id, use.name, use.input);
+              if (ok && use.name === "search_venues") searched = true;
               const content = note ? `${result}\n${note}` : result;
               return { type: "tool_result", tool_use_id: use.id, content, ...(!ok && { is_error: true }) };
             }),
           );
           messages.push({ role: "user", content: results });
+          // A failed search goes back to the model so it can retry, as in production.
+          if (stopAfterSearch && searched) break;
         }
 
         send({ type: "done" });
@@ -225,6 +269,7 @@ export async function POST(request: Request) {
           send({ type: "error", message: errorMessage(err), retryable: isRetryable(err) });
         }
       } finally {
+        if (EVAL_MODE) send({ type: "eval", report });
         if (!request.signal.aborted) controller.close();
       }
     },
