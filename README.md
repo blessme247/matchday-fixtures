@@ -4,7 +4,9 @@ A fixtures, results and ladder page built for the traffic of a match day, on **r
 
 The fixtures are in the HTML on first load. During a match, the score updates in open tabs without a reload. When a match kicks off or finishes, the cached page refreshes itself without a redeploy.
 
-**Live:** https://matchday-fixtures.vercel.app · **Stack:** pnpm, Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, MongoDB Atlas, Vercel
+A chat assistant helps plan team events around the rugby: describe an outing ("dinner for 15 near the stadium before the next Wallabies match") and it looks up the fixture, finds real venues nearby, and prepares a quote request you approve. See [Assistant](#assistant).
+
+**Live:** https://matchday-fixtures.vercel.app · **Stack:** pnpm, Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, MongoDB Atlas, Vercel, Claude API (Claude Haiku 5.5), Foursquare Places API
 
 **Design:** editorial rather than app-like: Fraunces for display, Manrope for text, IBM Plex Mono for scores and times, set on ruled rows instead of boxed cards. Colour carries meaning: **gold = in play now, green = settled**. Motion is limited to what explains a change: a score ticks when it updates, and a small pulse marks a live match. Nothing animates on first paint, because entrance animations delay LCP.
 
@@ -68,6 +70,36 @@ When I'd switch:
 
 At Rugby World Cup scale I'd expect a mix: cached pages and CDN-backed polling for the bulk of anonymous traffic, plus a push channel for interactive features. On AWS that could be API Gateway WebSocket APIs; on Cloudflare, Durable Objects.
 
+## Assistant
+
+A panel on every page that turns a plain request into venue suggestions. It runs a streaming tool loop on the server ([`api/assistant`](src/app/api/assistant/route.ts)) with two read-only tools ([`tools.ts`](src/lib/assistant/tools.ts)):
+
+| Tool | What it does |
+|---|---|
+| `find_fixtures` | Looks up upcoming matches for a team in Matchday's own MongoDB data, with stadium, city and local kick-off. Nicknames map to the feed's names (Wallabies → Australia). |
+| `search_venues` | Searches real places near a location through the Foursquare Places API ([`places.ts`](src/lib/assistant/places.ts)). Results are cached for days, and only successful searches are cached. |
+
+Claude reads the request and fills in each tool's input itself: "conference venues around Brisbane for 30 people on the 4th of March" becomes `query: "conference venue"`, `near: "Brisbane"`, `headcount: 30` and `date_from: "2027-03-04"`. The tools still validate every field, because model output is untrusted input.
+
+```
+browser ──POST /api/assistant──▶ Claude ⇄ tools (fixtures in MongoDB, Foursquare)
+   ▲                                │
+   └──────── NDJSON stream ◀────────┘  text deltas, tool status, venue cards
+```
+
+**Nothing happens without the user.** The tools can only read. Each venue comes back as a card with a **Request a quote** form, prefilled with the headcount and dates from the conversation. The request is saved only when the user approves it ([`api/enquiries`](src/app/api/enquiries/route.ts)), once per card, even on a double click. In this demo it's stored, never sent to the venue.
+
+**Failures are handled explicitly** ([`errors.ts`](src/lib/assistant/errors.ts)). Every tool error has a code and says whether retrying could help:
+
+- A brief outage (5xx, network) is retried once, inside the request.
+- A rate limit uses Foursquare's own `Retry-After` delay. That value has to survive a `"use cache"` boundary, which keeps only an error's message, so [`http-request-helper.ts`](src/lib/http-request-helper.ts) writes it into the message and reads it back.
+- The model is told whether calling again could help, and the route refuses repeat calls to a tool whose service has already failed in that request, so the model can't spend free-tier quota retrying.
+- The panel shows **Try again** only when a retry could succeed.
+
+**Cost is capped.** It runs on Claude Haiku 5.5, a fast, low-cost model that suits short tool tasks like these. Requests are rate-limited per visitor (20 an hour) and for the whole site (300 a day), with counters in MongoDB so the limit holds across serverless instances ([`rate-limit.ts`](src/lib/assistant/rate-limit.ts)). Visitor IPs are hashed, never stored. Leave the Foursquare account without a card on file, and searches stop at the free monthly credit instead of charging.
+
+**Mock mode.** With `ASSISTANT_MOCK=1`, scripted replies replace Claude ([`mock.ts`](src/lib/assistant/mock.ts)). Venue search still runs for real, and the panel is labelled **Demo mode**. That runs the whole flow without spending Claude credit.
+
 ## Results
 
 Lighthouse 12, mobile preset, simulated throttling. Run `pnpm lighthouse <url>` to reproduce (median of 3).
@@ -94,6 +126,13 @@ pnpm sync            # pulls all three competitions and prints the reconciliatio
 pnpm build && pnpm start
 ```
 
+The assistant needs two more variables in `.env`:
+
+- `ANTHROPIC_API_KEY`, or locally `ant auth login` instead.
+- `FOURSQUARE_API_KEY` for venue search.
+
+Set `ASSISTANT_MOCK=1` to try the assistant without a Claude key. Local data only changes when you run `pnpm sync`; the scheduled sync below updates the deployed database only.
+
 ### Testing the live path without a live match
 
 `ESPN_BASE_URL` points the feed client somewhere else, for example a local mock that returns a recorded scoreboard with one match set to in-progress, half-time or full-time. That's how the kick-off → live → half time → full time flow was tested before a real match. Re-run `pnpm sync` afterwards to restore real data.
@@ -102,7 +141,7 @@ pnpm build && pnpm start
 
 1. Create an Atlas cluster (M0 is fine), in `ap-southeast-2` for an Australian audience (the live deployment's cluster is there). Allow Vercel's egress IPs, or `0.0.0.0/0` for a demo.
 2. `MONGODB_URI=<atlas uri> pnpm sync`
-3. Import the repo in Vercel and set `MONGODB_URI`, `MONGODB_DB`, `REVALIDATE_SECRET`. The function region is pinned to `syd1` in `vercel.json`, next to the cluster. Vercel detects pnpm from the lockfile; add `ENABLE_EXPERIMENTAL_COREPACK=1` as well so it uses the exact version pinned in `packageManager` (pnpm 11).
+3. Import the repo in Vercel and set `MONGODB_URI`, `MONGODB_DB`, `REVALIDATE_SECRET`, plus `ANTHROPIC_API_KEY` and `FOURSQUARE_API_KEY` for the assistant (or `ASSISTANT_MOCK=1` to run it without Claude). The function region is pinned to `syd1` in `vercel.json`, next to the cluster. Vercel detects pnpm from the lockfile; add `ENABLE_EXPERIMENTAL_COREPACK=1` as well so it uses the exact version pinned in `packageManager` (pnpm 11).
 4. In the GitHub repo, add the secrets `SITE_URL` and `REVALIDATE_SECRET` to enable the scheduled sync.
 
 ## Known trade-offs / next steps
@@ -110,8 +149,10 @@ pnpm build && pnpm start
 - The feed is unofficial and can change without notice. Moving to an official provider means replacing [`espn.ts`](src/lib/espn.ts) with another adapter. Nothing else changes.
 - Unknown competition URLs render the 404 page with `noindex`, but with HTTP 200, a side effect of partial prerendering streaming the response before `notFound()` runs.
 - On Vercel, `revalidateTag` purges the CDN as well. On another host, pair it with a CDN purge.
+- The assistant's history goes back to the model as plain text, with tool calls recorded as markers such as `[Searching venues: failed]`. Keeping the real tool-call records would mean storing conversations on the server.
+- Quote requests are saved, not sent to venues.
 - Next steps: round numbers (the feed doesn't carry them), Wallaroos tests, World Cup pool tables once results exist, and a push channel once there are many concurrent matches or two-way features (see [Why polling, not WebSockets](#why-polling-not-websockets)).
 
 ---
 
-Data: ESPN public scoreboard feed (unofficial). Not affiliated with Rugby Australia, Super Rugby, World Rugby or ESPN.
+Data: ESPN public scoreboard feed (unofficial). Venue data: Foursquare. Not affiliated with Rugby Australia, Super Rugby, World Rugby, ESPN or Foursquare.
