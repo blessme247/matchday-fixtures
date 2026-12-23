@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { ToolError } from "./errors";
 import { HttpRequestError, HttpRequestHelper, readHttpError } from "../http-request-helper";
+import { locationParams } from "./stadiums";
 
 /**
  * Foursquare Places API (https://docs.foursquare.com/fsq-developers-places).
@@ -55,8 +56,11 @@ function toPlace(raw: RawPlace): Place | null {
 
 type SearchArgs = { query: string; near: string; limit: number };
 
+type Location = ReturnType<typeof locationParams>;
+
 // Only successful responses are cached, so failures are thrown, not returned.
-async function cachedSearch({ query, near, limit }: SearchArgs): Promise<Place[]> {
+// The location is part of the cache key, so pinning a stadium replaces its old results.
+async function cachedSearch(query: string, location: Location, limit: number): Promise<Place[]> {
   "use cache";
   cacheLife("days");
 
@@ -68,7 +72,7 @@ async function cachedSearch({ query, near, limit }: SearchArgs): Promise<Place[]
     headers: { "x-places-api-version": VERSION },
   });
   const { data, error } = await foursquare.fetchRequest<{ results?: RawPlace[] }>("/places/search", {
-    query: { query, near, limit, sort: "RELEVANCE", fields: FIELDS },
+    query: { query, ...location, limit, sort: "RELEVANCE", fields: FIELDS },
   });
   if (error) throw new HttpRequestError(error);
 
@@ -80,7 +84,7 @@ export async function searchPlaces(args: SearchArgs): Promise<Place[]> {
   if (!process.env.FOURSQUARE_API_KEY) throw new ToolError({ code: "missing_config", message: "Venue search isn't available right now", retryable: false });
 
   try {
-    return await cachedSearch(args);
+    return await cachedSearch(args.query, locationParams(args.near), args.limit);
   } catch (err) {
     // The helper has already logged HTTP failures with their response body.
     const http = readHttpError(err);
